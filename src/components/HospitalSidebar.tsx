@@ -57,8 +57,8 @@ export function HospitalSidebar() {
           </div>
           {!isCollapsed && (
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Smart Hospital</h2>
-              <p className="text-sm text-muted-foreground">Management System</p>
+              <h2 className="text-lg font-semibold text-white">Smart Hospital</h2>
+              <p className="text-sm text-white/70">Management System</p>
             </div>
           )}
         </div>
@@ -66,7 +66,7 @@ export function HospitalSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-white/60 text-xs uppercase font-medium tracking-wider">Main Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navigationItems.map((item) => (
@@ -75,8 +75,10 @@ export function HospitalSidebar() {
                     <NavLink
                       to={item.url}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:bg-accent ${
-                          isActive ? "bg-accent text-accent-foreground font-medium" : "text-foreground/70"
+                        `flex items-center gap-3 rounded-lg px-3 py-2 transition-all duration-200 ${
+                          isActive 
+                            ? "bg-white/20 text-white font-medium shadow-sm" 
+                            : "text-white/80 hover:bg-white/10 hover:text-white"
                         }`
                       }
                     >
