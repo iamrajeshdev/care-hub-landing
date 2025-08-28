@@ -6,65 +6,65 @@
 
 @layer base {
   :root {
-    /* Base colors */
-    --background: 248 250 252;
+    /* Base colors - soft palette */
+    --background: 249 248 251;  /* Very light pink/off-white */
     --foreground: 215 25% 27%;
 
-    /* Card components */
-    --card: 0 0% 100%;
+    /* Card components - cream tone */
+    --card: 248 242 223;  /* Warm cream */
     --card-foreground: 215 25% 27%;
 
     /* Popover components */
-    --popover: 0 0% 100%;
+    --popover: 248 242 223;
     --popover-foreground: 215 25% 27%;
 
-    /* Medical primary - professional blue */
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 217 91% 70%;
+    /* Medical primary - muted blue-purple from palette */
+    --primary: 225 15% 45%;  /* Slate blue-purple */
+    --primary-foreground: 249 248 251;
+    --primary-glow: 225 15% 55%;
 
-    /* Medical secondary - soft green for positive metrics */
-    --secondary: 142 76% 36%;
-    --secondary-foreground: 0 0% 100%;
+    /* Medical secondary - coral/salmon from palette */
+    --secondary: 12 76% 72%;  /* Salmon pink */
+    --secondary-foreground: 215 25% 27%;
 
-    /* Muted backgrounds */
-    --muted: 210 40% 96%;
+    /* Muted backgrounds - using cream tone */
+    --muted: 246 235 208;  /* Slightly darker cream */
     --muted-foreground: 215 16% 47%;
 
-    /* Accent colors */
-    --accent: 217 91% 95%;
-    --accent-foreground: 217 91% 60%;
+    /* Accent colors - light version of coral */
+    --accent: 12 76% 92%;
+    --accent-foreground: 225 15% 45%;
 
     /* Status colors */
     --success: 142 76% 36%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 249 248 251;
     --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --warning-foreground: 249 248 251;
     --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 249 248 251;
 
-    /* Border and input */
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 217 91% 60%;
+    /* Border and input - subtle tones */
+    --border: 225 15% 80%;
+    --input: 246 235 208;
+    --ring: 225 15% 45%;
 
-    /* Medical department colors */
-    --medical-opd: 217 91% 60%;
-    --medical-ipd: 142 76% 36%;
-    --medical-pharmacy: 271 76% 53%;
-    --medical-pathology: 38 92% 50%;
-    --medical-radiology: 197 71% 73%;
-    --medical-expenses: 0 84% 60%;
+    /* Medical department colors - harmonized with palette */
+    --medical-opd: 225 15% 45%;      /* Primary slate blue */
+    --medical-ipd: 12 76% 72%;       /* Coral pink */
+    --medical-pharmacy: 271 76% 53%; /* Purple accent */
+    --medical-pathology: 38 92% 50%; /* Warm orange */
+    --medical-radiology: 197 71% 73%; /* Soft blue */
+    --medical-expenses: 0 84% 60%;    /* Red for expenses */
 
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(217 91% 70%));
+    /* Gradients using palette colors */
+    --gradient-primary: linear-gradient(135deg, hsl(225 15% 45%), hsl(12 76% 72%));
     --gradient-success: linear-gradient(135deg, hsl(142 76% 36%), hsl(142 76% 46%));
-    --gradient-medical: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(142 76% 36%) 100%);
+    --gradient-medical: linear-gradient(135deg, hsl(225 15% 45%) 0%, hsl(12 76% 72%) 100%);
 
-    /* Shadows */
-    --shadow-card: 0 1px 3px 0 hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-    --shadow-elevated: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -2px hsl(0 0% 0% / 0.1);
-    --shadow-medical: 0 10px 25px -5px hsl(217 91% 60% / 0.25);
+    /* Shadows with softer tones */
+    --shadow-card: 0 1px 3px 0 hsl(225 15% 30% / 0.1), 0 1px 2px -1px hsl(225 15% 30% / 0.1);
+    --shadow-elevated: 0 4px 6px -1px hsl(225 15% 30% / 0.1), 0 2px 4px -2px hsl(225 15% 30% / 0.1);
+    --shadow-medical: 0 10px 25px -5px hsl(225 15% 45% / 0.25);
 
     /* Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
