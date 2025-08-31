@@ -209,14 +209,7 @@ const Appointments = () => {
                         <div className="flex flex-col h-full">
                           <SheetHeader className="px-6 py-4 border-b border-border">
                             <div className="flex items-center justify-between">
-                              <SheetTitle className="text-xl font-semibold">New Patient</SheetTitle>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-primary bg-primary/10 hover:bg-primary/20"
-                              >
-                                + New Patient
-                              </Button>
+                              <SheetTitle className="text-xl font-semibold">New Patient</SheetTitle>                              
                             </div>
                           </SheetHeader>
                           
