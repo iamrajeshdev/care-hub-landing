@@ -6,6 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useState } from "react";
 import { 
   Calendar, 
   Plus, 
@@ -132,6 +136,8 @@ const getStatusColor = (status: string) => {
 };
 
 const Appointments = () => {
+  const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
@@ -192,10 +198,198 @@ const Appointments = () => {
                   </div>
                   
                   <div className="flex gap-3">
-                    <Button className="bg-gradient-primary hover:opacity-90">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add Appointment
-                    </Button>
+                    <Sheet open={isAddAppointmentOpen} onOpenChange={setIsAddAppointmentOpen}>
+                      <SheetTrigger asChild>
+                        <Button className="bg-gradient-primary hover:opacity-90">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add Appointment
+                        </Button>
+                      </SheetTrigger>
+                      <SheetContent side="right" className="w-[33%] min-w-[400px] p-0">
+                        <div className="flex flex-col h-full">
+                          <SheetHeader className="px-6 py-4 border-b border-border">
+                            <div className="flex items-center justify-between">
+                              <SheetTitle className="text-xl font-semibold">New Patient</SheetTitle>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-primary bg-primary/10 hover:bg-primary/20"
+                              >
+                                + New Patient
+                              </Button>
+                            </div>
+                          </SheetHeader>
+                          
+                          <div className="flex-1 p-6 overflow-y-auto">
+                            <form className="space-y-6">
+                              {/* Row 1: Doctor, Doctor Fees, Shift */}
+                              <div className="grid grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                  <Label htmlFor="doctor" className="text-sm font-medium">
+                                    Doctor <span className="text-destructive">*</span>
+                                  </Label>
+                                  <Select>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="dr-sarah">Dr. Sarah Wilson</SelectItem>
+                                      <SelectItem value="dr-michael">Dr. Michael Brown</SelectItem>
+                                      <SelectItem value="dr-jennifer">Dr. Jennifer Lee</SelectItem>
+                                      <SelectItem value="dr-david">Dr. David Kim</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <Label htmlFor="doctor-fees" className="text-sm font-medium">
+                                    Doctor Fees (Rs.) <span className="text-destructive">*</span>
+                                  </Label>
+                                  <Input id="doctor-fees" type="number" className="bg-background" />
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <Label htmlFor="shift" className="text-sm font-medium">
+                                    Shift <span className="text-destructive">*</span>
+                                  </Label>
+                                  <Select>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="morning">Morning</SelectItem>
+                                      <SelectItem value="afternoon">Afternoon</SelectItem>
+                                      <SelectItem value="evening">Evening</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+
+                              {/* Row 2: Appointment Date */}
+                              <div className="space-y-2">
+                                <Label htmlFor="appointment-date" className="text-sm font-medium">
+                                  Appointment Date <span className="text-destructive">*</span>
+                                </Label>
+                                <Input id="appointment-date" type="date" className="bg-background" />
+                              </div>
+
+                              {/* Row 3: Slot, Priority, Payment Mode */}
+                              <div className="grid grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                  <Label htmlFor="slot" className="text-sm font-medium">
+                                    Slot <span className="text-destructive">*</span>
+                                  </Label>
+                                  <Select>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="09:00">09:00 AM</SelectItem>
+                                      <SelectItem value="10:00">10:00 AM</SelectItem>
+                                      <SelectItem value="11:00">11:00 AM</SelectItem>
+                                      <SelectItem value="14:00">02:00 PM</SelectItem>
+                                      <SelectItem value="15:00">03:00 PM</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <Label htmlFor="priority" className="text-sm font-medium">
+                                    Appointment Priority
+                                  </Label>
+                                  <Select defaultValue="normal">
+                                    <SelectTrigger>
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="high">High</SelectItem>
+                                      <SelectItem value="normal">Normal</SelectItem>
+                                      <SelectItem value="low">Low</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <Label htmlFor="payment-mode" className="text-sm font-medium">
+                                    Payment Mode
+                                  </Label>
+                                  <Select defaultValue="cash">
+                                    <SelectTrigger>
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="cash">Cash</SelectItem>
+                                      <SelectItem value="card">Card</SelectItem>
+                                      <SelectItem value="online">Online</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+
+                              {/* Row 4: Status, Discount Percentage */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                  <Label htmlFor="status" className="text-sm font-medium">
+                                    Status <span className="text-destructive">*</span>
+                                  </Label>
+                                  <Select>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="confirmed">Confirmed</SelectItem>
+                                      <SelectItem value="pending">Pending</SelectItem>
+                                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <Label htmlFor="discount" className="text-sm font-medium">
+                                    Discount Percentage <span className="text-destructive">*</span>
+                                  </Label>
+                                  <Input id="discount" type="number" min="0" max="100" className="bg-background" />
+                                </div>
+                              </div>
+
+                              {/* Message */}
+                              <div className="space-y-2">
+                                <Label htmlFor="message" className="text-sm font-medium">
+                                  Message
+                                </Label>
+                                <Textarea id="message" rows={3} className="bg-background" />
+                              </div>
+
+                              {/* Live Consultant */}
+                              <div className="space-y-2">
+                                <Label htmlFor="live-consultant" className="text-sm font-medium">
+                                  Live Consultant (On Video Conference) <span className="text-destructive">*</span>
+                                </Label>
+                                <Select defaultValue="no">
+                                  <SelectTrigger>
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="yes">Yes</SelectItem>
+                                    <SelectItem value="no">No</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+
+                              {/* Action Buttons */}
+                              <div className="flex gap-3 pt-4">
+                                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+                                  Save & Print
+                                </Button>
+                                <Button variant="outline" className="flex-1">
+                                  Save
+                                </Button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </SheetContent>
+                    </Sheet>
                     <Button variant="outline">
                       <Users className="h-4 w-4 mr-2" />
                       Doctor Wise
