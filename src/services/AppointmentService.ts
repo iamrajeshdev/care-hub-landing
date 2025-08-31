@@ -2,7 +2,13 @@ import { api } from './api';
 import { Appointment } from '../models/Appointment';
 import { CreateAppointmentRequest } from '../models/CreateAppointmentRequest';
 import { UpdateAppointmentRequest } from '../models/UpdateAppointmentRequest';
-import { ApiResponse, PaginatedResponse, AppointmentFilters } from '../models/ApiResponse';
+import { ApiResponse, AppointmentFilters } from '../models/ApiResponse';
+import { 
+  AppointmentResponse, 
+  AppointmentListResponse, 
+  AppointmentSingleResponse, 
+  AppointmentStatsResponse 
+} from '../models/AppointmentResponse';
 
 export class AppointmentService {
   private static readonly BASE_URL = '/appointments';
@@ -10,7 +16,7 @@ export class AppointmentService {
   /**
    * Get all appointments with optional filters and pagination
    */
-  static async getAppointments(filters?: AppointmentFilters): Promise<PaginatedResponse<Appointment>> {
+  static async getAppointments(filters?: AppointmentFilters): Promise<AppointmentListResponse> {
     try {
       const params = new URLSearchParams();
       
@@ -35,7 +41,7 @@ export class AppointmentService {
   /**
    * Get a single appointment by ID
    */
-  static async getAppointmentById(id: number): Promise<ApiResponse<Appointment>> {
+  static async getAppointmentById(id: number): Promise<AppointmentSingleResponse> {
     try {
       const response = await api.get(`${this.BASE_URL}/${id}`);
       return response.data;
@@ -48,7 +54,7 @@ export class AppointmentService {
   /**
    * Create a new appointment
    */
-  static async createAppointment(appointmentData: CreateAppointmentRequest): Promise<ApiResponse<Appointment>> {
+  static async createAppointment(appointmentData: CreateAppointmentRequest): Promise<AppointmentSingleResponse> {
     try {
       const response = await api.post(this.BASE_URL, appointmentData);
       return response.data;
@@ -61,7 +67,7 @@ export class AppointmentService {
   /**
    * Update an existing appointment
    */
-  static async updateAppointment(appointmentData: UpdateAppointmentRequest): Promise<ApiResponse<Appointment>> {
+  static async updateAppointment(appointmentData: UpdateAppointmentRequest): Promise<AppointmentSingleResponse> {
     try {
       const { id, ...updateData } = appointmentData;
       const response = await api.put(`${this.BASE_URL}/${id}`, updateData);
@@ -88,7 +94,7 @@ export class AppointmentService {
   /**
    * Get appointments by doctor
    */
-  static async getAppointmentsByDoctor(doctorId: string, filters?: Partial<AppointmentFilters>): Promise<PaginatedResponse<Appointment>> {
+  static async getAppointmentsByDoctor(doctorId: string, filters?: Partial<AppointmentFilters>): Promise<AppointmentListResponse> {
     try {
       const params = new URLSearchParams();
       params.append('doctor', doctorId);
@@ -110,7 +116,7 @@ export class AppointmentService {
   /**
    * Update appointment status
    */
-  static async updateAppointmentStatus(id: number, status: Appointment['status']): Promise<ApiResponse<Appointment>> {
+  static async updateAppointmentStatus(id: number, status: AppointmentResponse['status']): Promise<AppointmentSingleResponse> {
     try {
       const response = await api.patch(`${this.BASE_URL}/${id}/status`, { status });
       return response.data;
@@ -123,7 +129,7 @@ export class AppointmentService {
   /**
    * Get appointment statistics
    */
-  static async getAppointmentStats(dateFrom?: string, dateTo?: string): Promise<ApiResponse<any>> {
+  static async getAppointmentStats(dateFrom?: string, dateTo?: string): Promise<AppointmentStatsResponse> {
     try {
       const params = new URLSearchParams();
       if (dateFrom) params.append('dateFrom', dateFrom);
