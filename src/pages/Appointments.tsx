@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   Calendar, 
   Plus, 
@@ -13,61 +15,111 @@ import {
   User,
   Phone,
   MapPin,
-  Bell
+  Bell,
+  Users,
+  List,
+  MoreVertical,
+  Edit,
+  Trash2,
+  Eye
 } from "lucide-react";
 
 const appointments = [
   {
     id: 1,
-    patient: "John Smith",
-    time: "09:00 AM",
-    department: "Cardiology",
-    doctor: "Dr. Sarah Wilson",
-    status: "confirmed",
+    appointmentNo: "APT001",
+    patientName: "John Smith",
+    appointmentDate: "2024-08-31",
+    appointmentTime: "09:00 AM",
     phone: "+1 (555) 123-4567",
-    type: "Consultation"
+    gender: "Male",
+    doctor: "Dr. Sarah Wilson",
+    department: "Cardiology",
+    source: "Online",
+    priority: "High",
+    liveConsultant: "Yes",
+    discount: 10,
+    fees: 250,
+    status: "confirmed"
   },
   {
     id: 2,
-    patient: "Emily Johnson",
-    time: "10:30 AM", 
-    department: "Orthopedics",
-    doctor: "Dr. Michael Brown",
-    status: "pending",
+    appointmentNo: "APT002", 
+    patientName: "Emily Johnson",
+    appointmentDate: "2024-08-31",
+    appointmentTime: "10:30 AM",
     phone: "+1 (555) 987-6543",
-    type: "Follow-up"
+    gender: "Female",
+    doctor: "Dr. Michael Brown",
+    department: "Orthopedics", 
+    source: "Walk-in",
+    priority: "Medium",
+    liveConsultant: "No",
+    discount: 5,
+    fees: 300,
+    status: "pending"
   },
   {
     id: 3,
-    patient: "Robert Davis",
-    time: "11:15 AM",
-    department: "Neurology", 
-    doctor: "Dr. Jennifer Lee",
-    status: "confirmed",
+    appointmentNo: "APT003",
+    patientName: "Robert Davis",
+    appointmentDate: "2024-08-31",
+    appointmentTime: "11:15 AM",
     phone: "+1 (555) 456-7890",
-    type: "Initial Visit"
+    gender: "Male",
+    doctor: "Dr. Jennifer Lee",
+    department: "Neurology",
+    source: "Phone",
+    priority: "Low",
+    liveConsultant: "Yes",
+    discount: 0,
+    fees: 400,
+    status: "confirmed"
   },
   {
     id: 4,
-    patient: "Lisa Anderson",
-    time: "02:00 PM",
-    department: "Pediatrics",
-    doctor: "Dr. David Kim",
-    status: "completed",
+    appointmentNo: "APT004",
+    patientName: "Lisa Anderson",
+    appointmentDate: "2024-08-31",
+    appointmentTime: "02:00 PM",
     phone: "+1 (555) 321-0987",
-    type: "Consultation"
+    gender: "Female",
+    doctor: "Dr. David Kim",
+    department: "Pediatrics",
+    source: "Online",
+    priority: "High",
+    liveConsultant: "No",
+    discount: 15,
+    fees: 200,
+    status: "completed"
   },
   {
     id: 5,
-    patient: "Mark Wilson",
-    time: "03:30 PM",
-    department: "Dermatology",
-    doctor: "Dr. Amanda Chen",
-    status: "confirmed",
+    appointmentNo: "APT005",
+    patientName: "Mark Wilson",
+    appointmentDate: "2024-08-31",
+    appointmentTime: "03:30 PM",
     phone: "+1 (555) 654-3210",
-    type: "Treatment"
-  },
+    gender: "Male",
+    doctor: "Dr. Amanda Chen",
+    department: "Dermatology",
+    source: "Walk-in",
+    priority: "Medium",
+    liveConsultant: "Yes",
+    discount: 20,
+    fees: 350,
+    status: "confirmed"
+  }
 ];
+
+const getPriorityColor = (priority: string) => {
+  switch (priority.toLowerCase()) {
+    case "high": return "bg-destructive/10 text-destructive border-destructive/20";
+    case "medium": return "bg-warning/10 text-warning border-warning/20";
+    case "low": return "bg-success/10 text-success border-success/20";
+    default: return "bg-muted/10 text-muted-foreground border-muted/20";
+  }
+};
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -113,83 +165,171 @@ const Appointments = () => {
           {/* Main Content */}
           <main className="flex-1 p-6 space-y-6">
             {/* Action Bar */}
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input 
-                    placeholder="Search appointments..." 
-                    className="pl-10 w-80 bg-muted/50 border-0 focus-visible:bg-card"
-                  />
+            <Card className="shadow-card">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-xl font-semibold text-foreground">Appointment Details</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-6">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input 
+                        placeholder="Search appointments..." 
+                        className="pl-10 w-80 bg-muted/50 border-border focus-visible:bg-background"
+                      />
+                    </div>
+                    <Select defaultValue="100">
+                      <SelectTrigger className="w-20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="25">25</SelectItem>
+                        <SelectItem value="50">50</SelectItem>
+                        <SelectItem value="100">100</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="flex gap-3">
+                    <Button className="bg-gradient-primary hover:opacity-90">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Appointment
+                    </Button>
+                    <Button variant="outline">
+                      <Users className="h-4 w-4 mr-2" />
+                      Doctor Wise
+                    </Button>
+                    <Button variant="outline">
+                      <List className="h-4 w-4 mr-2" />
+                      Queue
+                    </Button>
+                  </div>
                 </div>
-                <Button variant="outline" size="sm">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filter
-                </Button>
-              </div>
-              
-              <Button className="bg-gradient-primary hover:opacity-90">
-                <Plus className="h-4 w-4 mr-2" />
-                New Appointment
-              </Button>
-            </div>
 
-            {/* Appointments Grid */}
-            <div className="grid gap-4">
-              {appointments.map((appointment) => (
-                <Card key={appointment.id} className="shadow-card hover:shadow-elevated transition-all duration-300">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                          <User className="h-6 w-6 text-primary" />
-                        </div>
-                        
-                        <div className="space-y-1">
-                          <h3 className="font-semibold text-foreground">{appointment.patient}</h3>
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              <span>{appointment.time}</span>
+                {/* Modern Appointments Table */}
+                <div className="border border-border rounded-lg overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/50">
+                        <TableHead className="font-semibold text-foreground">Patient Name</TableHead>
+                        <TableHead className="font-semibold text-foreground">Appointment No</TableHead>
+                        <TableHead className="font-semibold text-foreground">Appointment Date</TableHead>
+                        <TableHead className="font-semibold text-foreground">Phone</TableHead>
+                        <TableHead className="font-semibold text-foreground">Gender</TableHead>
+                        <TableHead className="font-semibold text-foreground">Doctor</TableHead>
+                        <TableHead className="font-semibold text-foreground">Source</TableHead>
+                        <TableHead className="font-semibold text-foreground">Priority</TableHead>
+                        <TableHead className="font-semibold text-foreground">Live Consultant</TableHead>
+                        <TableHead className="font-semibold text-foreground">Discount (%)</TableHead>
+                        <TableHead className="font-semibold text-foreground">Fees(Rs.)</TableHead>
+                        <TableHead className="font-semibold text-foreground">Status</TableHead>
+                        <TableHead className="font-semibold text-foreground text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {appointments.map((appointment) => (
+                        <TableRow key={appointment.id} className="hover:bg-muted/30 transition-colors">
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                <User className="h-4 w-4 text-primary" />
+                              </div>
+                              <span className="font-medium text-foreground">{appointment.patientName}</span>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <MapPin className="h-4 w-4" />
-                              <span>{appointment.department}</span>
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-primary font-medium">{appointment.appointmentNo}</span>
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <div className="font-medium text-foreground">{appointment.appointmentDate}</div>
+                              <div className="text-sm text-muted-foreground flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                {appointment.appointmentTime}
+                              </div>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <Phone className="h-4 w-4" />
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2 text-sm">
+                              <Phone className="h-3 w-3 text-muted-foreground" />
                               <span>{appointment.phone}</span>
                             </div>
-                          </div>
-                        </div>
-                      </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary" className="text-xs">
+                              {appointment.gender}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <div className="font-medium text-foreground">{appointment.doctor}</div>
+                              <div className="text-xs text-muted-foreground">{appointment.department}</div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs">
+                              {appointment.source}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getPriorityColor(appointment.priority)}>
+                              {appointment.priority}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge 
+                              variant={appointment.liveConsultant === "Yes" ? "default" : "secondary"} 
+                              className="text-xs"
+                            >
+                              {appointment.liveConsultant}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <span className="font-medium text-success">
+                              {appointment.discount}%
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <span className="font-semibold text-foreground">
+                              ₹{appointment.fees}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getStatusColor(appointment.status)}>
+                              {appointment.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
 
-                      <div className="flex items-center gap-4">
-                        <div className="text-right">
-                          <p className="font-medium text-foreground">{appointment.doctor}</p>
-                          <p className="text-sm text-muted-foreground">{appointment.type}</p>
-                        </div>
-                        
-                        <Badge className={getStatusColor(appointment.status)}>
-                          {appointment.status}
-                        </Badge>
-                        
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            Edit
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            View
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                {/* Table Footer */}
+                <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
+                  <div>Records: 1 to {appointments.length}</div>
+                  <div className="flex items-center gap-2">
+                    <span>Showing {appointments.length} entries</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-            {/* Summary Cards */}
+            {/* Summary Statistics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Card className="shadow-card">
                 <CardHeader className="pb-2">
@@ -197,6 +337,7 @@ const Appointments = () => {
                 </CardHeader>
                 <CardContent>
                   <p className="text-2xl font-bold text-foreground">{appointments.length}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Total appointments</p>
                 </CardContent>
               </Card>
               
@@ -208,6 +349,7 @@ const Appointments = () => {
                   <p className="text-2xl font-bold text-success">
                     {appointments.filter(apt => apt.status === 'confirmed').length}
                   </p>
+                  <p className="text-xs text-muted-foreground mt-1">Ready for consultation</p>
                 </CardContent>
               </Card>
               
@@ -219,17 +361,19 @@ const Appointments = () => {
                   <p className="text-2xl font-bold text-warning">
                     {appointments.filter(apt => apt.status === 'pending').length}
                   </p>
+                  <p className="text-xs text-muted-foreground mt-1">Awaiting confirmation</p>
                 </CardContent>
               </Card>
               
               <Card className="shadow-card">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Completed</CardTitle>
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Revenue</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-2xl font-bold text-primary">
-                    {appointments.filter(apt => apt.status === 'completed').length}
+                    ₹{appointments.reduce((sum, apt) => sum + (apt.fees * (1 - apt.discount / 100)), 0).toFixed(0)}
                   </p>
+                  <p className="text-xs text-muted-foreground mt-1">Total expected revenue</p>
                 </CardContent>
               </Card>
             </div>
