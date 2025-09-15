@@ -11,7 +11,7 @@ import {
 } from '../models/AppointmentResponse';
 
 export class AppointmentService {
-  private static readonly BASE_URL = '/appointments';
+  private static readonly BASE_URL = '/Appointment';
 
   /**
    * Get all appointments with optional filters and pagination

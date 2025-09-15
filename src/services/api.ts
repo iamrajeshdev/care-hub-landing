@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create axios instance with base configuration
 export const api = axios.create({
-  baseURL: process.env.VITE_API_BASE_URL || 'https://localhost:7284/api',
+  baseURL: 'https://localhost:7284/api',
   headers: {
     'Content-Type': 'application/json',
   },
