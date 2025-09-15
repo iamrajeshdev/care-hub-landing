@@ -10,6 +10,12 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { AppointmentService } from "@/services/AppointmentService";
+import { CreateAppointmentRequest } from "@/models/CreateAppointmentRequest";
+import { toast } from "@/hooks/use-toast";
 import { 
   Calendar, 
   Plus, 
@@ -27,6 +33,14 @@ import {
   Trash2,
   Eye
 } from "lucide-react";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 
 const appointments = [
   {
@@ -135,8 +149,90 @@ const getStatusColor = (status: string) => {
   }
 };
 
+// Form validation schema
+const appointmentFormSchema = z.object({
+  patientName: z.string().min(1, "Patient name is required"),
+  phone: z.string().min(10, "Phone number must be at least 10 digits"),
+  gender: z.enum(["Male", "Female", "Other"]),
+  doctor: z.string().min(1, "Doctor is required"),
+  department: z.string().min(1, "Department is required"), 
+  appointmentDate: z.string().min(1, "Appointment date is required"),
+  appointmentTime: z.string().min(1, "Appointment time is required"),
+  shift: z.string().min(1, "Shift is required"),
+  fees: z.number().min(0, "Fees must be greater than or equal to 0"),
+  priority: z.enum(["High", "Medium", "Low"]),
+  paymentMode: z.enum(["cash", "card", "online"]),
+  status: z.enum(["confirmed", "pending", "completed", "cancelled"]),
+  discount: z.number().min(0).max(100, "Discount must be between 0 and 100"),
+  liveConsultant: z.enum(["Yes", "No"]),
+  source: z.enum(["Online", "Walk-in", "Phone"]).default("Online"),
+  message: z.string().optional(),
+});
+
+type AppointmentFormData = z.infer<typeof appointmentFormSchema>;
+
 const Appointments = () => {
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm<AppointmentFormData>({
+    resolver: zodResolver(appointmentFormSchema),
+    defaultValues: {
+      priority: "Medium",
+      paymentMode: "cash",
+      status: "confirmed",
+      liveConsultant: "No",
+      source: "Online",
+      discount: 0,
+    },
+  });
+
+  const onSubmit = async (data: AppointmentFormData) => {
+    setIsSubmitting(true);
+    try {
+      const appointmentData: CreateAppointmentRequest = {
+        patientName: data.patientName,
+        phone: data.phone,
+        gender: data.gender,
+        doctor: data.doctor,
+        department: data.department,
+        appointmentDate: new Date(data.appointmentDate).toISOString(),
+        appointmentTime: data.appointmentTime,
+        shift: data.shift,
+        fees: data.fees,
+        priority: data.priority,
+        paymentMode: data.paymentMode,
+        status: data.status,
+        discount: data.discount,
+        liveConsultant: data.liveConsultant,
+        source: data.source,
+        message: data.message || "",
+        createdAt: new Date().toISOString(),
+        updatedAt: null,
+      };
+
+      const response = await AppointmentService.createAppointment(appointmentData);
+      
+      if (response.success) {
+        toast({
+          title: "Success",
+          description: "Appointment created successfully!",
+        });
+        form.reset();
+        setIsAddAppointmentOpen(false);
+        // Optionally refresh the appointments list here
+      }
+    } catch (error) {
+      console.error("Error creating appointment:", error);
+      toast({
+        title: "Error", 
+        description: "Failed to create appointment. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <SidebarProvider>
@@ -214,171 +310,390 @@ const Appointments = () => {
                           </SheetHeader>
                           
                           <div className="flex-1 p-6 overflow-y-auto">
-                            <form className="space-y-6">
-                              {/* Row 1: Doctor, Doctor Fees, Shift */}
-                              <div className="grid grid-cols-3 gap-4">
-                                <div className="space-y-2">
-                                  <Label htmlFor="doctor" className="text-sm font-medium">
-                                    Doctor <span className="text-destructive">*</span>
-                                  </Label>
-                                  <Select>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="dr-sarah">Dr. Sarah Wilson</SelectItem>
-                                      <SelectItem value="dr-michael">Dr. Michael Brown</SelectItem>
-                                      <SelectItem value="dr-jennifer">Dr. Jennifer Lee</SelectItem>
-                                      <SelectItem value="dr-david">Dr. David Kim</SelectItem>
-                                    </SelectContent>
-                                  </Select>
+                            <Form {...form}>
+                              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                                {/* Patient Information Section */}
+                                <div className="space-y-4">
+                                  <h3 className="text-lg font-semibold text-foreground border-b pb-2">Patient Information</h3>
+                                  
+                                  <div className="grid grid-cols-3 gap-4">
+                                    <FormField
+                                      control={form.control}
+                                      name="patientName"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Patient Name <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <FormControl>
+                                            <Input placeholder="Enter patient name" {...field} />
+                                          </FormControl>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="phone"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Phone Number <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <FormControl>
+                                            <Input placeholder="Enter phone number" {...field} />
+                                          </FormControl>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="gender"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Gender <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue placeholder="Select gender" />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="Male">Male</SelectItem>
+                                              <SelectItem value="Female">Female</SelectItem>
+                                              <SelectItem value="Other">Other</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                  </div>
                                 </div>
-                                
-                                <div className="space-y-2">
-                                  <Label htmlFor="doctor-fees" className="text-sm font-medium">
-                                    Doctor Fees (Rs.) <span className="text-destructive">*</span>
-                                  </Label>
-                                  <Input id="doctor-fees" type="number" className="bg-background" />
-                                </div>
-                                
-                                <div className="space-y-2">
-                                  <Label htmlFor="shift" className="text-sm font-medium">
-                                    Shift <span className="text-destructive">*</span>
-                                  </Label>
-                                  <Select>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="morning">Morning</SelectItem>
-                                      <SelectItem value="afternoon">Afternoon</SelectItem>
-                                      <SelectItem value="evening">Evening</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              </div>
 
-                              {/* Row 2: Appointment Date */}
-                              <div className="space-y-2">
-                                <Label htmlFor="appointment-date" className="text-sm font-medium">
-                                  Appointment Date <span className="text-destructive">*</span>
-                                </Label>
-                                <Input id="appointment-date" type="date" className="bg-background" />
-                              </div>
+                                {/* Appointment Details Section */}
+                                <div className="space-y-4">
+                                  <h3 className="text-lg font-semibold text-foreground border-b pb-2">Appointment Details</h3>
 
-                              {/* Row 3: Slot, Priority, Payment Mode */}
-                              <div className="grid grid-cols-3 gap-4">
-                                <div className="space-y-2">
-                                  <Label htmlFor="slot" className="text-sm font-medium">
-                                    Slot <span className="text-destructive">*</span>
-                                  </Label>
-                                  <Select>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="09:00">09:00 AM</SelectItem>
-                                      <SelectItem value="10:00">10:00 AM</SelectItem>
-                                      <SelectItem value="11:00">11:00 AM</SelectItem>
-                                      <SelectItem value="14:00">02:00 PM</SelectItem>
-                                      <SelectItem value="15:00">03:00 PM</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                
-                                <div className="space-y-2">
-                                  <Label htmlFor="priority" className="text-sm font-medium">
-                                    Appointment Priority
-                                  </Label>
-                                  <Select defaultValue="normal">
-                                    <SelectTrigger>
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="high">High</SelectItem>
-                                      <SelectItem value="normal">Normal</SelectItem>
-                                      <SelectItem value="low">Low</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                
-                                <div className="space-y-2">
-                                  <Label htmlFor="payment-mode" className="text-sm font-medium">
-                                    Payment Mode
-                                  </Label>
-                                  <Select defaultValue="cash">
-                                    <SelectTrigger>
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="cash">Cash</SelectItem>
-                                      <SelectItem value="card">Card</SelectItem>
-                                      <SelectItem value="online">Online</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              </div>
+                                  {/* Row 1: Doctor, Department, Shift */}
+                                  <div className="grid grid-cols-3 gap-4">
+                                    <FormField
+                                      control={form.control}
+                                      name="doctor"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Doctor <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue placeholder="Select doctor" />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="Dr. Sarah Wilson">Dr. Sarah Wilson</SelectItem>
+                                              <SelectItem value="Dr. Michael Brown">Dr. Michael Brown</SelectItem>
+                                              <SelectItem value="Dr. Jennifer Lee">Dr. Jennifer Lee</SelectItem>
+                                              <SelectItem value="Dr. David Kim">Dr. David Kim</SelectItem>
+                                              <SelectItem value="Dr. Amanda Chen">Dr. Amanda Chen</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="department"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Department <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue placeholder="Select department" />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="Cardiology">Cardiology</SelectItem>
+                                              <SelectItem value="Orthopedics">Orthopedics</SelectItem>
+                                              <SelectItem value="Neurology">Neurology</SelectItem>
+                                              <SelectItem value="Pediatrics">Pediatrics</SelectItem>
+                                              <SelectItem value="Dermatology">Dermatology</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="shift"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Shift <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue placeholder="Select shift" />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="Morning">Morning</SelectItem>
+                                              <SelectItem value="Afternoon">Afternoon</SelectItem>
+                                              <SelectItem value="Evening">Evening</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                  </div>
 
-                              {/* Row 4: Status, Discount Percentage */}
-                              <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                  <Label htmlFor="status" className="text-sm font-medium">
-                                    Status <span className="text-destructive">*</span>
-                                  </Label>
-                                  <Select>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="confirmed">Confirmed</SelectItem>
-                                      <SelectItem value="pending">Pending</SelectItem>
-                                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                                    </SelectContent>
-                                  </Select>
+                                  {/* Row 2: Appointment Date, Time, Fees */}
+                                  <div className="grid grid-cols-3 gap-4">
+                                    <FormField
+                                      control={form.control}
+                                      name="appointmentDate"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Appointment Date <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <FormControl>
+                                            <Input type="date" {...field} />
+                                          </FormControl>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="appointmentTime"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Appointment Time <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue placeholder="Select time" />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="09:00 AM">09:00 AM</SelectItem>
+                                              <SelectItem value="10:00 AM">10:00 AM</SelectItem>
+                                              <SelectItem value="11:00 AM">11:00 AM</SelectItem>
+                                              <SelectItem value="02:00 PM">02:00 PM</SelectItem>
+                                              <SelectItem value="03:00 PM">03:00 PM</SelectItem>
+                                              <SelectItem value="04:00 PM">04:00 PM</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="fees"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Doctor Fees (Rs.) <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <FormControl>
+                                            <Input 
+                                              type="number" 
+                                              placeholder="Enter fees"
+                                              {...field}
+                                              onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                                            />
+                                          </FormControl>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                  </div>
+
+                                  {/* Row 3: Priority, Payment Mode, Status */}
+                                  <div className="grid grid-cols-3 gap-4">
+                                    <FormField
+                                      control={form.control}
+                                      name="priority"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>Appointment Priority</FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="High">High</SelectItem>
+                                              <SelectItem value="Medium">Medium</SelectItem>
+                                              <SelectItem value="Low">Low</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="paymentMode"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>Payment Mode</FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="cash">Cash</SelectItem>
+                                              <SelectItem value="card">Card</SelectItem>
+                                              <SelectItem value="online">Online</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="status"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Status <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="confirmed">Confirmed</SelectItem>
+                                              <SelectItem value="pending">Pending</SelectItem>
+                                              <SelectItem value="cancelled">Cancelled</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                  </div>
+
+                                  {/* Row 4: Discount, Live Consultant */}
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <FormField
+                                      control={form.control}
+                                      name="discount"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Discount Percentage <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <FormControl>
+                                            <Input 
+                                              type="number" 
+                                              min="0" 
+                                              max="100" 
+                                              placeholder="Enter discount"
+                                              {...field}
+                                              onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                                            />
+                                          </FormControl>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                    
+                                    <FormField
+                                      control={form.control}
+                                      name="liveConsultant"
+                                      render={({ field }) => (
+                                        <FormItem>
+                                          <FormLabel>
+                                            Live Consultant (On Video Conference) <span className="text-destructive">*</span>
+                                          </FormLabel>
+                                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                              <SelectTrigger>
+                                                <SelectValue />
+                                              </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                              <SelectItem value="Yes">Yes</SelectItem>
+                                              <SelectItem value="No">No</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                          <FormMessage />
+                                        </FormItem>
+                                      )}
+                                    />
+                                  </div>
+
+                                  {/* Message */}
+                                  <FormField
+                                    control={form.control}
+                                    name="message"
+                                    render={({ field }) => (
+                                      <FormItem>
+                                        <FormLabel>Message</FormLabel>
+                                        <FormControl>
+                                          <Textarea 
+                                            rows={3} 
+                                            placeholder="Optional message or notes"
+                                            {...field} 
+                                          />
+                                        </FormControl>
+                                        <FormMessage />
+                                      </FormItem>
+                                    )}
+                                  />
                                 </div>
-                                
-                                <div className="space-y-2">
-                                  <Label htmlFor="discount" className="text-sm font-medium">
-                                    Discount Percentage <span className="text-destructive">*</span>
-                                  </Label>
-                                  <Input id="discount" type="number" min="0" max="100" className="bg-background" />
+
+                                {/* Action Buttons */}
+                                <div className="flex gap-3 pt-4">
+                                  <Button 
+                                    type="submit" 
+                                    disabled={isSubmitting}
+                                    className="bg-gradient-primary hover:opacity-90"
+                                  >
+                                    {isSubmitting ? "Saving..." : "Save"}
+                                  </Button>
+                                  <Button 
+                                    type="button" 
+                                    variant="outline" 
+                                    onClick={() => setIsAddAppointmentOpen(false)}
+                                    className="flex-1"
+                                  >
+                                    Cancel
+                                  </Button>
                                 </div>
-                              </div>
-
-                              {/* Message */}
-                              <div className="space-y-2">
-                                <Label htmlFor="message" className="text-sm font-medium">
-                                  Message
-                                </Label>
-                                <Textarea id="message" rows={3} className="bg-background" />
-                              </div>
-
-                              {/* Live Consultant */}
-                              <div className="space-y-2">
-                                <Label htmlFor="live-consultant" className="text-sm font-medium">
-                                  Live Consultant (On Video Conference) <span className="text-destructive">*</span>
-                                </Label>
-                                <Select defaultValue="no">
-                                  <SelectTrigger>
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="yes">Yes</SelectItem>
-                                    <SelectItem value="no">No</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-
-                              {/* Action Buttons */}
-                              <div className="flex gap-3 pt-4">
-                                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                                  Save & Print
-                                </Button>
-                                <Button variant="outline" className="flex-1">
-                                  Save
-                                </Button>
-                              </div>
-                            </form>
+                              </form>
+                            </Form>
                           </div>
                         </div>
                       </SheetContent>

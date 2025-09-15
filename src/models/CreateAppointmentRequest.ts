@@ -15,4 +15,6 @@ export interface CreateAppointmentRequest {
   message?: string;
   shift: string;
   paymentMode: 'cash' | 'card' | 'online';
+  createdAt: string;
+  updatedAt: string | null;
 }
